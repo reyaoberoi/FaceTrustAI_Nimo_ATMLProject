@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Large model files
+*.pt
+*.pth
+*.h5
+*.pkl
+*.bin
+*.onnx
+*.caffemodel
+*.pb
+models/
+weights/
+
+# Node
+node_modules/
+.next/
+dist/
+
+# Environment & secrets
+.env
+*.env
+.env.local
+.env.production
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large data/media
+*.mp4
+*.avi
+*.mov
+uploads/
+*.zip
+*.tar.gz
