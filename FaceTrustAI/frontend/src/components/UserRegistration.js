@@ -13,10 +13,20 @@ function UserRegistration() {
   const [capturedImage, setCapturedImage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
+  const [cameraKey, setCameraKey] = useState(0);
 
   const captureImage = () => {
     const imageSrc = webcamRef.current.getScreenshot();
-    setCapturedImage(imageSrc);
+    if (imageSrc) {
+      setCapturedImage(imageSrc);
+    } else {
+      alert("Failed to capture image. Please ensure camera is ready.");
+    }
+  };
+
+  const handleRetake = () => {
+    setCapturedImage(null);
+    setCameraKey(prev => prev + 1); // Force camera restart
   };
 
   const registerUser = async () => {
@@ -51,12 +61,13 @@ function UserRegistration() {
       setUserId("");
       setName("");
       setCapturedImage(null);
+      setCameraKey(prev => prev + 1);
 
     } catch (error) {
 
       setMessage({
         type: "error",
-        text: "Registration failed"
+        text: "Registration failed. Face might not be detectable."
       });
 
     }
@@ -66,59 +77,63 @@ function UserRegistration() {
 
   return (
 
-    <div className="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-6">
+    <div className="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-6 border border-gray-100">
 
-      <h2 className="text-2xl font-bold mb-6">
-        User Registration
+      <h2 className="text-3xl font-extrabold mb-6 text-gray-800">
+        Create Biometric Profile
       </h2>
 
-      <input
-        type="text"
-        placeholder="User ID"
-        value={userId}
-        onChange={(e) => setUserId(e.target.value)}
-        className="w-full px-4 py-2 border rounded-lg mb-3"
-      />
+      <div className="space-y-4 mb-6">
+        <div>
+          <label className="block text-sm font-medium text-gray-600 mb-1">User Identifier</label>
+          <input
+            type="text"
+            placeholder="e.g. john_doe_77"
+            value={userId}
+            onChange={(e) => setUserId(e.target.value)}
+            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none transition-all"
+          />
+        </div>
 
-      <input
-        type="text"
-        placeholder="Full Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        className="w-full px-4 py-2 border rounded-lg mb-3"
-      />
+        <div>
+           <label className="block text-sm font-medium text-gray-600 mb-1">Full Name</label>
+          <input
+            type="text"
+            placeholder="e.g. John Doe"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none transition-all"
+          />
+        </div>
+      </div>
+
+      <div className="relative aspect-video bg-gray-50 rounded-xl overflow-hidden border-2 border-dashed border-gray-200 mb-6">
+        {!capturedImage ? (
+          <Webcam
+            key={cameraKey}
+            ref={webcamRef}
+            screenshotFormat="image/jpeg"
+            className="w-full h-full object-cover"
+            mirrored={true}
+            onUserMediaError={() => alert("Camera access denied.")}
+          />
+        ) : (
+          <img src={capturedImage} alt="Captured" className="w-full h-full object-cover animate-in fade-in zoom-in duration-300" />
+        )}
+      </div>
 
       {!capturedImage ? (
-
-        <Webcam
-          ref={webcamRef}
-          screenshotFormat="image/jpeg"
-          className="w-full rounded"
-          mirrored={true}
-        />
-
-      ) : (
-
-        <img src={capturedImage} alt="Captured" className="w-full" />
-
-      )}
-
-      {!capturedImage ? (
-
         <button
           onClick={captureImage}
-          className="w-full bg-indigo-600 text-white py-3 rounded-lg mt-3"
+          className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-xl mt-3 font-bold text-lg shadow-lg transition-all"
         >
-          Capture Image
+          Take Snapshot
         </button>
-
       ) : (
-
-        <div className="flex gap-3 mt-3">
-
+        <div className="flex gap-4 mt-3">
           <button
-            onClick={() => setCapturedImage(null)}
-            className="flex-1 bg-gray-500 text-white py-3 rounded-lg"
+            onClick={handleRetake}
+            className="flex-1 bg-white border-2 border-gray-200 text-gray-600 py-4 rounded-xl font-bold hover:bg-gray-50 transition-all"
           >
             Retake
           </button>
@@ -126,25 +141,24 @@ function UserRegistration() {
           <button
             onClick={registerUser}
             disabled={loading}
-            className="flex-1 bg-green-600 text-white py-3 rounded-lg"
+            className="flex-1 bg-green-600 hover:bg-green-700 text-white py-4 rounded-xl font-bold text-lg shadow-lg transition-all disabled:opacity-50"
           >
-            {loading ? "Registering..." : "Register"}
+            {loading ? "Saving Profile..." : "Confirm & Save"}
           </button>
-
         </div>
-
       )}
 
       {message && (
-
-        <div className={`p-4 mt-4 rounded ${
+        <div className={`p-4 mt-6 rounded-xl border-2 animate-in slide-in-from-bottom-2 duration-300 ${
           message.type === "success"
-            ? "bg-green-50 text-green-800"
-            : "bg-red-50 text-red-800"
+            ? "bg-green-50 border-green-100 text-green-800"
+            : "bg-red-50 border-red-100 text-red-800"
         }`}>
-          {message.text}
+          <div className="flex items-center gap-2">
+            <span className="text-xl">{message.type === "success" ? "✅" : "❌"}</span>
+            <span className="font-medium">{message.text}</span>
+          </div>
         </div>
-
       )}
 
     </div>

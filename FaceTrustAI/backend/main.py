@@ -171,6 +171,15 @@ async def verify_payment(
         deepfake_confidence = deepfake_service.detect_deepfake(image_np)
         emotion_result = emotion_service.analyze_emotion(image_np)
 
+        details = {
+            "face_match": face_match_score,
+            "liveness": liveness_score,
+            "deepfake": deepfake_confidence,
+            "emotion": emotion_result["dominant_emotion"],
+            "emotion_stability": emotion_result["stability_score"],
+        }
+
+        # ── Composite risk score ──
         risk_score = risk_engine.calculate_risk_score(
             face_match_score=face_match_score,
             liveness_score=liveness_score,
@@ -179,14 +188,6 @@ async def verify_payment(
         )
 
         decision, message = risk_engine.make_decision(risk_score, amount)
-
-        details = {
-            "face_match": face_match_score,
-            "liveness": liveness_score,
-            "deepfake": deepfake_confidence,
-            "emotion": emotion_result["dominant_emotion"],
-            "emotion_stability": emotion_result["stability_score"],
-        }
 
         if decision == "OTP_REQUIRED":
             otp = generate_otp(user_id)
@@ -252,4 +253,4 @@ def verify_otp(body: OtpVerifyRequest):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=8000)

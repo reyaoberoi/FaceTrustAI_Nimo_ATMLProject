@@ -4,3 +4,6 @@ __pycache__/
 node_modules/
 *.log
 .env
+*.mp4
+*.whl
+~$*
